@@ -4,8 +4,15 @@ on:
   push:
     paths-ignore:
       - "keymap-drawer/**"
+  pull_request:
+    paths-ignore:
+      - "keymap-drawer/**"
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    # Must track the ZMK fork/revision pinned in config/west.yml (cormoran/zmk main+dya).
     uses: cormoran/zmk/.github/workflows/build-user-config.yml@main+dya
 

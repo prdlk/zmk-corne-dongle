@@ -13,3 +13,4 @@ include:
     artifact-name: eyeslash_corne_peripheral_right
   - board: nice_nano//zmk
     shield: settings_reset
+    artifact-name: settings_reset
