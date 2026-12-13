@@ -23,6 +23,78 @@
 > Existing users should update to the latest firmware.
 
 ---
+# Flashing the firmware
+
+The keyboard has three nice!nano boards: the **dongle**, which plugs into the computer by USB, and the **left** and **right** halves, which connect to the dongle over Bluetooth. All three must run firmware from the same build. Older firmware can't talk to the 4.1 split protocol, so if you only flash some of the boards, the halves won't connect to the dongle.
+
+## 1. Download the firmware
+
+**From Releases (easiest)**
+
+Open the [latest release](https://github.com/prdlk/zmk-corne-dongle/releases/latest) and download the four `.uf2` files, or `eyeslash_corne_firmware.zip`, which holds all of them. You don't need a GitHub account. `SHA256SUMS.txt` lists each file's checksum.
+
+**From a GitHub Actions build**
+
+GitHub Actions builds the firmware (`.github/workflows/build.yml`) on every push to this repo, or when you start the workflow by hand. Use this to get a build newer than the latest release.
+
+1. Open the [Actions tab](https://github.com/prdlk/zmk-corne-dongle/actions/workflows/build.yml) → **Build ZMK firmware**.
+2. Open the latest run with a green check. To build a new one, click **Run workflow** and wait for it to finish.
+3. Under **Artifacts**, download **`firmware`** (you must be signed in to GitHub) and unzip it.
+
+**From the terminal** (needs the [GitHub CLI](https://cli.github.com/))
+
+```sh
+gh run download -R prdlk/zmk-corne-dongle -n firmware -D firmware
+```
+
+The `firmware` folder holds four files, one per entry in `build.yaml`:
+
+| File | Flash to |
+| --- | --- |
+| `settings_reset.uf2` | All three boards, first |
+| `eyeslash_corne_central_dongle_oled.uf2` | Dongle |
+| `eyeslash_corne_peripheral_left.uf2` | Left half |
+| `eyeslash_corne_peripheral_right.uf2` | Right half |
+
+> To change the keymap, fork this repo, edit `config/eyeslash_corne.keymap` (or remap later in DYA Studio), push the change, and download the `firmware` artifact from **your fork's** Actions tab.
+
+## 2. Put a board into bootloader mode
+
+1. Connect the board to the computer with a USB cable that carries data (some cables only charge). Turn the half's power switch on.
+2. **Double-press the reset button** quickly. If the board has no reset button, short the `RST` and `GND` pads twice with tweezers.
+3. A USB drive named **`NICENANO`** appears. Wait for it before you copy anything.
+
+## 3. Flash all three boards
+
+Do these steps for each board, one at a time:
+
+1. Enter bootloader mode (step 2) and copy **`settings_reset.uf2`** onto the `NICENANO` drive. The drive disconnects when the copy finishes. This clears the old pairing data.
+2. Enter bootloader mode again and copy the board's own firmware:
+   - Dongle → `eyeslash_corne_central_dongle_oled.uf2`
+   - Left half → `eyeslash_corne_peripheral_left.uf2`
+   - Right half → `eyeslash_corne_peripheral_right.uf2`
+
+When the copy finishes, the board reboots and the drive disappears. macOS may warn that the disk wasn't ejected properly. That's normal, so ignore it.
+
+Don't swap the left and right files: each half only works with its own firmware.
+
+## 4. Reconnect
+
+1. Plug the dongle into the computer. The computer sees it as a USB keyboard, so you don't need to pair it over Bluetooth.
+2. Turn both halves on near the dongle. They pair with it on their own within a few seconds, and the dongle's OLED shows them as connected.
+3. If a half doesn't connect, flash `settings_reset.uf2` and then its firmware again on **all three** boards. Pairing data is stored on both ends, so resetting only one board isn't enough.
+
+## Flashing from the command line (optional)
+
+On Linux, the `NICENANO` drive mounts like any USB drive, so you can copy the file from a terminal. Change the mount path to match your system:
+
+```sh
+cp firmware/eyeslash_corne_peripheral_left.uf2 /run/media/$USER/NICENANO/
+```
+
+On macOS the drive is at `/Volumes/NICENANO/`, and on Windows it gets its own drive letter.
+
+---
 # Contact
 
 For the 3D-printing model files, or if the keyboard has any problem or fault, contact 380465425@qq.com
