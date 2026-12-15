@@ -1,5 +1,5 @@
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
-#define ZMK_POINTING_DEFAULT_SCRL_VAL 25   // 10
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 44   // 10
 
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
@@ -17,9 +17,11 @@
 
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
 
+// Scroller: each detent holds &msc for the sensor's tap-ms at full speed (no ramp),
+// so one detent scrolls ~SCRL_VAL * 2 (scaler) * tap-ms / 1000 wheel notches.
 &msc {
     acceleration-exponent = <1>;      // 0
-    time-to-max-speed-ms = <100>;       // 300
+    time-to-max-speed-ms = <0>;       // 300
     delay-ms = <0>;                   // 0
 };
 
@@ -44,32 +46,6 @@
 
 / {
     behaviors {
-        // Vial key overrides from corne-trackpad.vil: GUI+A sends Ctrl+A,
-        // GUI+C sends Copy, GUI+V sends Paste.
-        gui_a: gui_a {
-            compatible = "zmk,behavior-mod-morph";
-            display-name = "A / GUI: Ctrl+A";
-            #binding-cells = <0>;
-            bindings = <&kp A>, <&kp LC(A)>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-
-        gui_c: gui_c {
-            compatible = "zmk,behavior-mod-morph";
-            display-name = "C / GUI: Copy";
-            #binding-cells = <0>;
-            bindings = <&kp C>, <&kp K_COPY>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-
-        gui_v: gui_v {
-            compatible = "zmk,behavior-mod-morph";
-            display-name = "V / GUI: Paste";
-            #binding-cells = <0>;
-            bindings = <&kp V>, <&kp K_PASTE>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-
         rsr_vol: rsr_vol {
             compatible = "zmk,behavior-runtime-sensor-rotate";
             #sensor-binding-cells = <0>;
@@ -83,7 +59,7 @@
         rsr_scroll_v: rsr_scroll_v {
             compatible = "zmk,behavior-runtime-sensor-rotate";
             #sensor-binding-cells = <0>;
-            tap-ms = <100>;
+            tap-ms = <50>;
             cw-binding = <&msc SCRL_UP>;
             ccw-binding = <&msc SCRL_DOWN>;
         };
@@ -91,7 +67,7 @@
         rsr_scroll_h: rsr_scroll_h {
             compatible = "zmk,behavior-runtime-sensor-rotate";
             #sensor-binding-cells = <0>;
-            tap-ms = <100>;
+            tap-ms = <50>;
             cw-binding = <&msc SCRL_LEFT>;
             ccw-binding = <&msc SCRL_RIGHT>;
         };
@@ -116,9 +92,9 @@
             display-name = "Base";
             bindings = <
 &kp TAB               &kp Q   &kp W  &kp E          &kp R        &kp T                                &kp UP                &kp Y            &kp U        &kp I         &kp O    &kp P     &kp BSPC
-&mt LC(LA(LGUI)) TAB  &gui_a  &kp S  &kp D          &kp F        &kp G                      &kp LEFT  &kp ENTER  &kp RIGHT  &kp H            &kp J        &kp K         &kp L    &kp SEMI  &kp SQT
-&mt LSHFT F12         &kp Z   &kp X  &gui_c         &gui_v       &kp B           &kp SPACE            &kp DOWN              &kp N            &kp M        &kp COMMA     &kp DOT  &kp FSLH  &mt RSHFT ESC
-                                     &mt LALT HOME  &lt 2 ENTER  &mt LGUI SPACE                                             &mt RCTRL SPACE  &lt 1 ENTER  &mt RALT END
+&mt LC(LA(LGUI)) TAB  &kp A   &kp S  &kp D          &kp F        &kp G                      &kp LEFT  &kp ENTER  &kp RIGHT  &kp H            &kp J        &kp K         &kp L    &kp SEMI  &kp SQT
+&mt LSHFT F12         &kp Z   &kp X  &kp C          &kp V        &kp B           &kp SPACE            &kp DOWN              &kp N            &kp M        &kp COMMA     &kp DOT  &kp FSLH  &mt RSHFT ESC
+                                     &mt LALT HOME  &lt 2 ENTER  &mt LCTRL SPACE                                            &mt RGUI SPACE   &lt 1 ENTER  &mt RALT END
             >;
             sensor-bindings = <&rsr_scroll_v &rsr_trans>;
         };
@@ -129,7 +105,7 @@
 &kp GRAVE      &kp N1      &kp N2     &kp N3      &kp N4       &kp N5                     &trans          &kp N6     &kp N7     &kp N8    &kp N9     &kp N0  &kp BSPC
 &tog 1         &kp HOME    &kp PG_DN  &kp PG_UP   &kp END      &kp COLON          &trans  &trans  &trans  &kp LEFT   &kp DOWN   &kp UP    &kp RIGHT  &none   &tog 5
 &mt LSHFT F11  &kp K_UNDO  &kp K_CUT  &kp K_COPY  &kp K_PASTE  &kp EQUAL  &trans          &trans          &kp LBKT   &kp RBKT   &none     &none      &none   &mt RSHFT ESC
-                                      &none       &mo 2        &kp LGUI                                   &kp SPACE  &kp ENTER  &kp RALT
+                                      &none       &mo 2        &kp LCTRL                                  &kp SPACE  &kp ENTER  &kp RALT
             >;
             sensor-bindings = <&rsr_scroll_h &rsr_trans>;
         };
@@ -140,7 +116,7 @@
 &kp TILDE  &kp EXCL       &kp AT           &kp HASH   &kp DLLR            &kp PRCNT                  &trans          &kp CARET  &kp AMPS   &kp ASTRK  &kp LPAR  &kp RPAR  &kp BSPC
 &tog 1     &kp C_AC_BACK  &kp C_AC_SEARCH  &kp LC(L)  &kp C_AC_FORWARD    &kp COLON          &trans  &trans  &trans  &kp MINUS  &kp EQUAL  &kp LBKT   &kp RBKT  &kp BSLH  &kp ENTER
 &kp LSHFT  &none          &none            &none      &kp C_AC_BOOKMARKS  &kp LBRC   &trans          &trans          &kp UNDER  &kp PLUS   &kp LBRC   &kp RBRC  &kp PIPE  &kp RSHFT
-                                           &none      &trans              &kp ENTER                                  &kp RCTRL  &mo 3      &kp RALT
+                                           &none      &trans              &kp ENTER                                  &kp RGUI   &mo 3      &kp RALT
             >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
@@ -170,8 +146,8 @@
         app_layer {
             display-name = "App";
             bindings = <
-&kp V  &kp H  &kp D   &kp E      &gui_a         &kp T                      &trans          &kp EXCL   &kp AT  &kp RPAR  &kp LC(I)  &kp LC(U)  &kp BSPC
-&kp R  &kp O  &gui_a  &kp L      &kp F          &kp N              &trans  &trans  &trans  &none      &none   &none     &none      &none      &tog 5
+&kp V  &kp H  &kp D   &kp E      &kp A          &kp T                      &trans          &kp EXCL   &kp AT  &kp RPAR  &kp LC(I)  &kp LC(U)  &kp BSPC
+&kp R  &kp O  &kp A   &kp L      &kp F          &kp N              &trans  &trans  &trans  &none      &none   &none     &none      &none      &tog 5
 &none  &none  &none   &none      &none          &none      &trans          &trans          &none      &none   &none     &none      &none      &none
                       &kp LC(Z)  &kp LC(LS(Z))  &kp LC(C)                                  &kp LC(V)  &none   &none
             >;
