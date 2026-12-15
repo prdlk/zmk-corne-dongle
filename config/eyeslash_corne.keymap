@@ -29,14 +29,17 @@
     trigger-period-ms = <16>;
 };
 
-// Vial tapping term was 150 ms with QMK's default (tap-preferred) hold behavior.
+// Vial settings: tapping term 150 ms, quick tap term 200 ms, permissive hold and
+// hold-on-other-key-press off (tap-preferred).
 &mt {
     flavor = "tap-preferred";
     tapping-term-ms = <150>;
+    quick-tap-ms = <200>;
 };
 
 &lt {
     tapping-term-ms = <150>;
+    quick-tap-ms = <200>;
 };
 
 / {
@@ -76,20 +79,21 @@
         };
 
         // Left-half scroller: vertical scroll on Base, horizontal scroll on Nav.
+        // Natural (macOS-style) direction: the content follows the wheel.
         rsr_scroll_v: rsr_scroll_v {
             compatible = "zmk,behavior-runtime-sensor-rotate";
             #sensor-binding-cells = <0>;
             tap-ms = <100>;
-            cw-binding = <&msc SCRL_DOWN>;
-            ccw-binding = <&msc SCRL_UP>;
+            cw-binding = <&msc SCRL_UP>;
+            ccw-binding = <&msc SCRL_DOWN>;
         };
 
         rsr_scroll_h: rsr_scroll_h {
             compatible = "zmk,behavior-runtime-sensor-rotate";
             #sensor-binding-cells = <0>;
             tap-ms = <100>;
-            cw-binding = <&msc SCRL_RIGHT>;
-            ccw-binding = <&msc SCRL_LEFT>;
+            cw-binding = <&msc SCRL_LEFT>;
+            ccw-binding = <&msc SCRL_RIGHT>;
         };
 
         rsr_trans: rsr_trans {
