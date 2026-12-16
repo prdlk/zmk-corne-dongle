@@ -1,101 +1,137 @@
-# Update List
+# Eyelash Corne dongle firmware
 
-- 2026/11/29
-  1. Firmware upgraded to **ZMK 4.1** (`cormoran/zmk#main+dya` + Zephyr 4.1); the DYA Studio protocol is updated accordingly.
-  2. **Flash all three boards together**: dongle, left half and right half. The 4.1 split protocol is not compatible with the old 0.3 firmware, so a half-flashed keyboard will not connect.
-  3. Flash order: flash `settings_reset.uf2` once on every board (clears the old pairing), then flash the matching firmware:
-     - Dongle: `eyeslash_corne_central_dongle_oled.uf2`
-     - Left: `eyeslash_corne_peripheral_left.uf2`
-     - Right: `eyeslash_corne_peripheral_right.uf2`
-  4. The nice!view on both halves now uses the built-in ZMK status screen instead of the third-party animated screen (that animation only supported the old ZMK). Layer, battery and connection status are unchanged.
-  5. Keys, encoder, RGB effects, backlight and DYA Studio remapping are unchanged.
+[ZMK](https://zmk.dev/) firmware for the **Eyelash Corne**, a wireless split keyboard, set up so the two halves connect to a USB **dongle** with an OLED status screen. Keys can be remapped at any time in [DYA Studio](https://studio.dya.cormoran.works/) without rebuilding.
 
-- 2026/6/22
-  1. The keyboard now supports key remapping via DYA STUDIO, which offers better remapping than ZMK Studio. Chinese users can ask the seller for the Chinese installer.
-     Site: https://studio.dya.cormoran.works/
+![Keymap](keymap-drawer/eyeslash_corne.svg)
 
-- 2024/12/21
-  1. Added ZMK Studio support (only the left half needs reflashing).
-- 2024/10/24
-  1. Changed the power supply mode to reduce power consumption.
-  2. Fixed automatic shut-off of the RGB power supply.
+## Contents
 
-> Existing users should update to the latest firmware.
+- [Hardware](#hardware)
+- [Firmware](#firmware)
+- [Installing the firmware](#installing-the-firmware)
+- [Dongle display](#dongle-display)
+- [Security key (FIDO2)](#security-key-fido2)
+- [Customizing](#customizing)
+- [Building locally](#building-locally)
+- [Repository layout](#repository-layout)
+- [Changelog](#changelog)
+- [Support](#support)
+- [Credits and license](#credits-and-license)
 
----
-# Flashing the firmware
+## Hardware
 
-The keyboard has three nice!nano boards: the **dongle**, which plugs into the computer by USB, and the **left** and **right** halves, which connect to the dongle over Bluetooth. All three must run firmware from the same build. Older firmware can't talk to the 4.1 split protocol, so if you only flash some of the boards, the halves won't connect to the dongle.
+The keyboard is made of three boards, each a nice!nano (nRF52840). The computer only ever talks to the dongle; the dongle collects key presses from the halves over Bluetooth.
 
-## 1. Download the firmware
+```mermaid
+flowchart LR
+  L["Left half"] -- Bluetooth --> D["Dongle + OLED"]
+  R["Right half"] -- Bluetooth --> D
+  D -- "USB keyboard" --> PC["Computer"]
+  PC -- "clock and weather (optional)" --> D
+```
 
-**From Releases (easiest)**
+### Halves
 
-Open the [latest release](https://github.com/prdlk/zmk-corne-dongle/releases/latest) and download the four `.uf2` files, or `eyeslash_corne_firmware.zip`, which holds all of them. You don't need a GitHub account. `SHA256SUMS.txt` lists each file's checksum.
+| | Left half | Right half |
+| --- | --- | --- |
+| Keys | 6 × 3 grid and 3 thumb keys, plus an extra inner key (Space on the base layer) | 6 × 3 grid and 3 thumb keys |
+| Extra input | Rotary encoder (EC11) | 5-way navigation switch (arrows and Enter) |
+| Display | nice!view | nice!view |
+| Lighting | 7 RGB underglow LEDs (WS2812) and a single-color backlight | Same |
+| Power | Battery with power switch; charges over USB | Same |
 
-**From a GitHub Actions build**
+Both halves share the same 5 × 7 key matrix wiring (`col2row` diodes); the right half's columns are offset in the firmware so one keymap covers both. The underglow LEDs sit behind a switched power rail that the firmware turns off along with them.
 
-GitHub Actions builds the firmware (`.github/workflows/build.yml`) on every push to this repo, or when you start the workflow by hand. Use this to get a build newer than the latest release.
+### Dongle
+
+| Part | Detail |
+| --- | --- |
+| Controller | nice!nano (nRF52840), plugged into the computer by USB |
+| Display | 128 × 64 SH1106 OLED on I²C (address `0x3C`, SDA `P0.17`, SCL `P0.20`) |
+| Connections | Both halves over Bluetooth; the computer over USB. Can also act as a Bluetooth keyboard for other computers (profiles `BT1`, `BT2`, …) |
+
+## Firmware
+
+| | |
+| --- | --- |
+| ZMK | [`cormoran/zmk`](https://github.com/cormoran/zmk) `main+dya`, the ZMK 4.1 fork behind DYA Studio |
+| Zephyr | `cormoran/zephyr` `v4.1.0+zmk-fixes+nrf-half-duplex-uart` |
+| Remapping | DYA Studio and ZMK Studio, over the dongle's USB connection. Locked until you unlock it on the keyboard: hold Symbol (left middle thumb) and Fn (right middle thumb), then press the left home row's outer key |
+| Security key | The dongle is also a FIDO2/U2F security key; see [Security key (FIDO2)](#security-key-fido2) |
+| DYA Studio modules | Runtime combos, macros, tap dances, sensor rotation (encoder), input processors, BLE management and custom settings |
+
+Each board runs its own build, defined in `build.yaml`:
+
+| Firmware file | Board | Shields |
+| --- | --- | --- |
+| `eyeslash_corne_central_dongle_oled.uf2` | Dongle | `eyeslash_corne_central_dongle dongle_display` |
+| `eyeslash_corne_peripheral_left.uf2` | Left half | `eyeslash_corne_peripheral_left nice_view` |
+| `eyeslash_corne_peripheral_right.uf2` | Right half | `eyeslash_corne_peripheral_right nice_view` |
+| `settings_reset.uf2` | Any | `settings_reset`: erases pairing and saved settings |
+
+The dongle holds the keymap, so key changes only ever need the dongle reflashed (or no reflash at all with DYA Studio). The halves only scan keys and drive their own LEDs and screen.
+
+Defaults worth knowing:
+
+- **Layers:** Base, Nav, Symbol, Fn, Mouse, App, Lock, Click.
+- **Encoder:** scrolls vertically on Base, horizontally on Nav, and changes volume on the other layers.
+- **Lighting:** backlight on at full brightness; underglow off at start, and turned off when idle or while USB power is connected.
+- **Sleep:** a half on battery goes to deep sleep after 1 hour without typing; press a key on it to wake it. Boards on USB power never sleep. The dongle's OLED turns off after 15 minutes.
+
+## Installing the firmware
+
+The firmware files' names in this repo use `eyeslash_corne`; they are for the Eyelash Corne.
+
+> [!IMPORTANT]
+> All three boards must run firmware from the same build. Older firmware can't talk to the ZMK 4.1 split protocol, so if you only flash some of the boards, the halves won't connect to the dongle.
+
+### 1. Download the firmware
+
+**From Releases (easiest).** Open the [latest release](https://github.com/prdlk/zmk-corne-dongle/releases/latest) and download the four `.uf2` files, or `eyeslash_corne_firmware.zip`, which holds all of them. You don't need a GitHub account. `SHA256SUMS.txt` lists each file's checksum.
+
+**From a GitHub Actions build.** GitHub Actions builds the firmware (`.github/workflows/build.yml`) on every push to this repo, or when you start the workflow by hand. Use this to get a build newer than the latest release.
 
 1. Open the [Actions tab](https://github.com/prdlk/zmk-corne-dongle/actions/workflows/build.yml) → **Build ZMK firmware**.
 2. Open the latest run with a green check. To build a new one, click **Run workflow** and wait for it to finish.
 3. Under **Artifacts**, download **`firmware`** (you must be signed in to GitHub) and unzip it.
 
-**From the terminal** (needs the [GitHub CLI](https://cli.github.com/))
+**From the terminal** (needs the [GitHub CLI](https://cli.github.com/)):
 
 ```sh
 gh run download -R prdlk/zmk-corne-dongle -n firmware -D firmware
 ```
 
-The `firmware` folder holds four files, one per entry in `build.yaml`:
-
-| File | Flash to |
-| --- | --- |
-| `settings_reset.uf2` | All three boards, first |
-| `eyeslash_corne_central_dongle_oled.uf2` | Dongle |
-| `eyeslash_corne_peripheral_left.uf2` | Left half |
-| `eyeslash_corne_peripheral_right.uf2` | Right half |
-
-> To change the keymap, fork this repo, edit `config/eyeslash_corne.keymap` (or remap later in DYA Studio), push the change, and download the `firmware` artifact from **your fork's** Actions tab.
-
-## 2. Put a board into bootloader mode
+### 2. Put a board into bootloader mode
 
 1. Connect the board to the computer with a USB cable that carries data (some cables only charge). Turn the half's power switch on.
 2. **Double-press the reset button** quickly. If the board has no reset button, short the `RST` and `GND` pads twice with tweezers.
 3. A USB drive named **`NICENANO`** appears. Wait for it before you copy anything.
 
-## 3. Flash all three boards
+### 3. Flash all three boards
 
 Do these steps for each board, one at a time:
 
-1. Enter bootloader mode (step 2) and copy **`settings_reset.uf2`** onto the `NICENANO` drive. The drive disconnects when the copy finishes. This clears the old pairing data.
+1. Enter bootloader mode and copy **`settings_reset.uf2`** onto the `NICENANO` drive. The drive disconnects when the copy finishes. This clears the old pairing data.
 2. Enter bootloader mode again and copy the board's own firmware:
    - Dongle → `eyeslash_corne_central_dongle_oled.uf2`
    - Left half → `eyeslash_corne_peripheral_left.uf2`
    - Right half → `eyeslash_corne_peripheral_right.uf2`
 
-When the copy finishes, the board reboots and the drive disappears. macOS may warn that the disk wasn't ejected properly. That's normal, so ignore it.
+When the copy finishes, the board reboots and the drive disappears. macOS may warn that the disk wasn't ejected properly; that's normal. Don't swap the left and right files: each half only works with its own firmware.
 
-Don't swap the left and right files: each half only works with its own firmware.
-
-## 4. Reconnect
-
-1. Plug the dongle into the computer. The computer sees it as a USB keyboard, so you don't need to pair it over Bluetooth.
-2. Turn both halves on near the dongle. They pair with it on their own within a few seconds, and their battery level appears in the top-left corner of the dongle's OLED.
-3. If a half doesn't connect, flash `settings_reset.uf2` and then its firmware again on **all three** boards. Pairing data is stored on both ends, so resetting only one board isn't enough.
-
-## Flashing from the command line (optional)
-
-On Linux, the `NICENANO` drive mounts like any USB drive, so you can copy the file from a terminal. Change the mount path to match your system:
+On Linux the drive mounts like any USB drive, so you can also copy from a terminal (change the mount path to match your system). On macOS it's at `/Volumes/NICENANO/`; on Windows it gets its own drive letter.
 
 ```sh
 cp firmware/eyeslash_corne_peripheral_left.uf2 /run/media/$USER/NICENANO/
 ```
 
-On macOS the drive is at `/Volumes/NICENANO/`, and on Windows it gets its own drive letter.
+### 4. Reconnect
 
----
-# Dongle display
+1. Plug the dongle into the computer. The computer sees it as a USB keyboard, so you don't need to pair it over Bluetooth.
+2. Turn both halves on near the dongle. They pair with it on their own within a few seconds, and the battery bar appears in the bottom-right corner of the dongle's OLED.
+3. If a half doesn't connect, flash `settings_reset.uf2` and then its firmware again on **all three** boards. Pairing data is stored on both ends, so resetting only one board isn't enough.
+
+## Dongle display
 
 | Where | Shows |
 | --- | --- |
@@ -105,6 +141,8 @@ On macOS the drive is at `/Volumes/NICENANO/`, and on Windows it gets its own dr
 | Bottom right | Battery bar for the average of the two halves (a half that isn't connected is left out). Below 10% the bar turns into `!`: time to charge |
 
 The screen turns off after 15 minutes without typing and comes back on the next key press.
+
+### Clock and weather
 
 The dongle has no clock or internet of its own, so the computer it's plugged into sends it the time and weather over a second USB HID interface. Once set, the clock keeps running on the dongle. The clock shows `--:--` until the first sync, and the weather disappears if it hasn't been updated for 2 hours.
 
@@ -121,11 +159,83 @@ systemctl --user enable --now dongle-sync
 
 Unplug and replug the dongle after installing the udev rule. For another place or °C, edit `ExecStart` in the service, for example `dongle-sync --latitude 51.5 --longitude -0.13 --timezone Europe/London --celsius`.
 
----
-# Contact
+## Security key (FIDO2)
 
-For the 3D-printing model files, or if the keyboard has any problem or fault, contact 380465425@qq.com
+The dongle is also a FIDO2/U2F security key (passkeys, WebAuthn, `ssh-keygen -t ed25519-sk` / `ecdsa-sk`), served by [canokey-core](https://github.com/canokeys/canokey-core)'s CTAP applet over a third USB HID interface. On Linux, browsers and libfido2 need the udev rule from [Clock and weather](#clock-and-weather) to reach it.
 
-# Corne Keymap
+- **Approve a request:** when a site or `ssh` asks for the key, the OLED shows `FIDO2 APPROVE`, `L2 + JOYSTICK` and the site's domain. Hold Symbol (left middle thumb) and press the right half's joystick in. Without a pending request the gesture does nothing. A request not approved within 30 seconds fails.
+- **Storage:** keys and credentials live in their own 96 KB flash area, so `settings_reset.uf2` and saved Studio changes don't touch them, and neither does reflashing the dongle.
+- **Limits:** this is not a secure element; someone holding the dongle with a debug probe can read its secrets. The attestation certificate is self-signed per dongle, so sites that only accept certified authenticators will refuse it. As on a CanoKey, any computer can reset the key (erasing all its credentials) within 10 seconds of the dongle powering up.
 
-<img src="keymap-drawer/eyeslash_corne.svg" >
+## Customizing
+
+- **Remap without flashing:** connect the dongle by USB and open [DYA Studio](https://studio.dya.cormoran.works/). Chinese users can ask the seller for the Chinese installer. Changes are saved on the dongle.
+- **Change the default keymap:** fork this repo, edit `config/eyeslash_corne.keymap`, push, and download the `firmware` artifact from **your fork's** Actions tab. Only the dongle needs reflashing.
+- **Keymap image:** the `Draw Keymap` workflow redraws `keymap-drawer/eyeslash_corne.svg` with [keymap-drawer](https://github.com/caksoylar/keymap-drawer) whenever `config/` changes.
+
+## Building locally
+
+GitHub Actions is the supported build. To build on your own machine, use ZMK's Docker image and a west workspace kept outside this repo (the repo's `zephyr/` folder would clash with west's Zephyr checkout):
+
+```sh
+REPO=$PWD WS=~/zmk-corne-ws
+mkdir -p "$WS/config" && cp config/west.yml "$WS/config/"
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$WS":/work -v "$REPO":/repo:ro -w /work zmkfirmware/zmk-build-arm:stable bash -c '
+  [ -d .west ] || west init -l config
+  west update && west zephyr-export
+  west build -p -s zmk/app -d build/dongle -b nice_nano//zmk -S studio-rpc-usb-uart -- \
+    -DZMK_CONFIG=/repo/config -DZMK_EXTRA_MODULES=/repo \
+    -DSHIELD="eyeslash_corne_central_dongle dongle_display" \
+    -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=y'
+```
+
+The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmware lands in `$WS/build/dongle/zephyr/zmk.uf2`. For a half, use `-DSHIELD="eyeslash_corne_peripheral_left nice_view"` (or `_right`), a different `-d` folder, and drop the `-S` and `CONFIG_ZMK_STUDIO` options.
+
+## Repository layout
+
+- `build.yaml`: the four firmware builds
+- `config/`
+  - `west.yml`: ZMK, Zephyr and DYA Studio module versions
+  - `eyeslash_corne.keymap`: default keymap
+  - `eyeslash_corne.conf`: settings shared by all boards
+  - `boards/shields/`
+    - `eyeslash_corne/`: keyboard pin-out, physical layout and per-board settings
+    - `dongle_display/`: the dongle's OLED status screen
+- `fido/`: the dongle's FIDO2 security key, porting canokey-core to Zephyr (third-party sources come from `config/west.yml`)
+- `dts/`: the `&fido_approve` behavior
+- `host/`: clock and weather sync, and the udev rule for the computer the dongle is plugged into
+- `keymap-drawer/`: generated keymap image
+- `zephyr/module.yml`, `Kconfig`, `CMakeLists.txt`: make the repo a Zephyr module (`config/` boards, `dts/`, and the `fido/` code)
+
+## Changelog
+
+- **2026/12/16 (FIDO2)**
+  1. The dongle is now also a FIDO2/U2F security key; see [Security key (FIDO2)](#security-key-fido2).
+  2. Studio is locked; unlock it with Symbol + Fn + the left home row's outer key.
+  3. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
+- **2026/12/16**
+  1. New dongle screen: Eastern time clock with Ashburn, VA weather in the center, layer icon bottom left, average battery of the halves bottom right (`!` below 10%), Bluetooth status top left only when not on USB. The clock and weather come from the computer; see [Clock and weather](#clock-and-weather).
+  2. The dongle's OLED now turns off after 15 minutes without typing.
+  3. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
+- **2026/11/29**
+  1. Firmware upgraded to **ZMK 4.1** (`cormoran/zmk#main+dya` + Zephyr 4.1); the DYA Studio protocol is updated accordingly.
+  2. **Flash all three boards together**, `settings_reset.uf2` first on each. The 4.1 split protocol is not compatible with the old 0.3 firmware, so a half-flashed keyboard will not connect.
+  3. The nice!view on both halves now uses the built-in ZMK status screen instead of the third-party animated screen (that animation only supported the old ZMK). Layer, battery and connection status are unchanged.
+  4. Keys, encoder, RGB effects, backlight and DYA Studio remapping are unchanged.
+- **2026/6/22:** key remapping through [DYA Studio](https://studio.dya.cormoran.works/), which offers more than ZMK Studio.
+- **2024/12/21:** ZMK Studio support (only the left half needed reflashing).
+- **2024/10/24:** lower power use from a new power supply mode; fixed the RGB power supply switching off on its own.
+
+## Support
+
+For the 3D-printing model files, or if the keyboard has a problem or fault, contact 380465425@qq.com.
+
+## Credits and license
+
+- Keyboard shield definitions: Darryl deHaan (MIT), adapted by the [original Eyelash Corne firmware](https://github.com/a741725193/zmk-corne-dongle).
+- Dongle display: based on [englmaxi/zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) (MIT, see `config/boards/shields/dongle_display/LICENSE`).
+- ZMK fork, Zephyr fork and DYA Studio modules: [cormoran](https://github.com/cormoran).
+- Weather data: [Open-Meteo](https://open-meteo.com/).
+
+There's no repository-wide license file; each source file carries its own license header.
