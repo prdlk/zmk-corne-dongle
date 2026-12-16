@@ -8,8 +8,6 @@ manifest:
       url-base: https://github.com/cormoran
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: tokyo2006
-      url-base: https://github.com/tokyo2006
   projects:
     - name: zmk
       remote: cormoran
@@ -59,10 +57,5 @@ manifest:
       import: true
     - name: zmk-feature-runtime-tapdance
       import: true
-
-    # ---- Display ----
-    # 4.1 / LVGL 9 port of the dongle status screen (central-side OLED).
-    - name: zmk-dongle-display
-      remote: tokyo2006
   self:
     path: config
