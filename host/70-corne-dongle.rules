@@ -1,0 +1,4 @@
+# Lets the logged-in user write the Corne dongle's hidraw nodes, so
+# dongle-sync.py can push the clock and weather without root.
+# ZMK's USB IDs: 1d50:615e. Install to /etc/udev/rules.d/ (before 73-seat-late.rules).
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", TAG+="uaccess"
