@@ -12,6 +12,7 @@
 #include <behaviors/runtime-sensor-rotate.dtsi>
 #include <behaviors/runtime_macro.dtsi>
 #include <behaviors/runtime_tapdance.dtsi>
+#include <behaviors/fido_approve.dtsi>
 
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
@@ -110,11 +111,13 @@
             sensor-bindings = <&rsr_scroll_h &rsr_trans>;
         };
 
+        // Symbol: holding the left middle thumb and pressing the right half's
+        // joystick in approves a FIDO2 request (&fido_approve).
         symbol_layer {
             display-name = "Symbol";
             bindings = <
 &kp TILDE  &kp EXCL       &kp AT           &kp HASH   &kp DLLR            &kp PRCNT                        &kp C_VOL_UP                  &kp CARET  &kp AMPS   &kp ASTRK  &kp LPAR  &kp RPAR  &kp BSPC
-&tog 1     &kp C_AC_BACK  &kp C_AC_SEARCH  &kp LC(L)  &kp C_AC_FORWARD    &kp COLON          &kp C_BRI_DN  &trans        &kp C_BRI_UP  &kp MINUS  &kp EQUAL  &kp LBKT   &kp RBKT  &kp BSLH  &kp ENTER
+&tog 1     &kp C_AC_BACK  &kp C_AC_SEARCH  &kp LC(L)  &kp C_AC_FORWARD    &kp COLON          &kp C_BRI_DN  &fido_approve  &kp C_BRI_UP  &kp MINUS  &kp EQUAL  &kp LBKT   &kp RBKT  &kp BSLH  &kp ENTER
 &kp LSHFT  &none          &none            &none      &kp C_AC_BOOKMARKS  &kp LBRC   &trans                &kp C_VOL_DN                  &kp UNDER  &kp PLUS   &kp LBRC   &kp RBRC  &kp PIPE  &kp RSHFT
                                            &none      &trans              &kp ENTER                                  &kp RGUI   &mo 3      &kp RALT
             >;
@@ -124,10 +127,10 @@
         fn_layer {
             display-name = "Fn";
             bindings = <
-&kp F1  &kp F2           &kp F3           &kp F4           &kp F5           &kp F6                           &trans          &kp F7     &kp F8  &kp F9    &kp F10  &kp F11       &kp F12
-&none   &rgb_ug RGB_SPI  &rgb_ug RGB_BRI  &rgb_ug RGB_SAI  &rgb_ug RGB_HUI  &rgb_ug RGB_TOG          &trans  &trans  &trans  &none      &none   &none     &none    &kp C_VOL_DN  &kp C_VOL_UP
-&none   &rgb_ug RGB_SPD  &rgb_ug RGB_BRD  &rgb_ug RGB_SAD  &rgb_ug RGB_HUD  &rgb_ug RGB_EFF  &trans          &trans          &none      &none   &none     &none    &kp C_BRI_DN  &kp C_BRI_UP
-                                          &none            &none            &none                                            &kp ENTER  &trans  &kp RALT
+&kp F1          &kp F2           &kp F3           &kp F4           &kp F5           &kp F6                           &trans          &kp F7     &kp F8  &kp F9    &kp F10  &kp F11       &kp F12
+&studio_unlock  &rgb_ug RGB_SPI  &rgb_ug RGB_BRI  &rgb_ug RGB_SAI  &rgb_ug RGB_HUI  &rgb_ug RGB_TOG          &trans  &trans  &trans  &none      &none   &none     &none    &kp C_VOL_DN  &kp C_VOL_UP
+&none           &rgb_ug RGB_SPD  &rgb_ug RGB_BRD  &rgb_ug RGB_SAD  &rgb_ug RGB_HUD  &rgb_ug RGB_EFF  &trans          &trans          &none      &none   &none     &none    &kp C_BRI_DN  &kp C_BRI_UP
+                                                  &none            &none            &none                                            &kp ENTER  &trans  &kp RALT
             >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
