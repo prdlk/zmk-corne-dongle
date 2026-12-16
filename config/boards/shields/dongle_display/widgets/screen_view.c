@@ -16,7 +16,9 @@
 #define DARK lv_color_white()
 
 #define SMALL_FONT (&lv_font_unscii_8)
-#define CLOCK_FONT (&lv_font_montserrat_28)
+/* Montserrat 28 with only the clock's glyphs, see clock_font_28.c. */
+LV_FONT_DECLARE(clock_font_28);
+#define CLOCK_FONT (&clock_font_28)
 
 #define CLOCK_Y 8
 #define WEATHER_Y 40
@@ -29,6 +31,11 @@
  * the labels are scaled: the icon and degree ring are too small to survive it.
  */
 #define WEATHER_TEXT_SCALE (LV_SCALE_NONE * 95 / 100)
+
+/* FIDO2 prompt lines, top to bottom. */
+#define FIDO_TITLE_Y 10
+#define FIDO_GESTURE_Y 26
+#define FIDO_RP_Y 46
 
 /*
  * Battery outline; positions inside it are relative to its content area, just
@@ -247,6 +254,8 @@ static struct {
     lv_obj_t *unit;
     lv_obj_t *layer_icon;
     lv_obj_t *layer_name;
+    lv_obj_t *fido;
+    lv_obj_t *fido_rp;
 } view;
 
 /* Packs the ASCII art into an LVGL 1-bit indexed image: index 1 is lit. */
@@ -369,6 +378,26 @@ void screen_view_create(lv_obj_t *screen) {
     view.layer_icon = lv_image_create(screen);
     view.layer_name = create_label(screen);
 
+    /*
+     * FIDO2 prompt, created last so it covers everything. Every pixel is lit, so
+     * its text reads dark-on-lit, the inverse of the normal screen.
+     */
+    view.fido = create_box(screen, &solid_style, lv_pct(100), lv_pct(100));
+    lv_obj_set_pos(view.fido, 0, 0);
+    lv_obj_set_style_border_width(view.fido, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(view.fido, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(view.fido, 0, LV_PART_MAIN);
+    lv_obj_set_style_text_color(view.fido, DARK, LV_PART_MAIN);
+    lv_obj_t *fido_title = create_label(view.fido);
+    lv_label_set_text_static(fido_title, "FIDO2 APPROVE");
+    lv_obj_align(fido_title, LV_ALIGN_TOP_MID, 0, FIDO_TITLE_Y);
+    lv_obj_t *fido_gesture = create_label(view.fido);
+    lv_label_set_text_static(fido_gesture, "L2 + JOYSTICK");
+    lv_obj_align(fido_gesture, LV_ALIGN_TOP_MID, 0, FIDO_GESTURE_Y);
+    view.fido_rp = create_label(view.fido);
+    lv_obj_align(view.fido_rp, LV_ALIGN_TOP_MID, 0, FIDO_RP_Y);
+    set_visible(view.fido, false);
+
     screen_view_set_battery(-1);
     screen_view_set_link(NULL);
     screen_view_set_clock(-1, 0);
@@ -488,4 +517,12 @@ void screen_view_set_layer(const char *name) {
     lv_obj_align(view.layer_name, LV_ALIGN_BOTTOM_LEFT, 0, 0);
     set_visible(view.layer_name, true);
     set_visible(view.layer_icon, false);
+}
+
+void screen_view_set_fido_prompt(bool visible, const char *rp_id) {
+    if (rp_id != NULL) {
+        lv_label_set_text(view.fido_rp, rp_id);
+    }
+    set_visible(view.fido_rp, rp_id != NULL);
+    set_visible(view.fido, visible);
 }
