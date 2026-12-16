@@ -81,7 +81,7 @@ Don't swap the left and right files: each half only works with its own firmware.
 ## 4. Reconnect
 
 1. Plug the dongle into the computer. The computer sees it as a USB keyboard, so you don't need to pair it over Bluetooth.
-2. Turn both halves on near the dongle. They pair with it on their own within a few seconds, and the dongle's OLED shows them as connected.
+2. Turn both halves on near the dongle. They pair with it on their own within a few seconds, and their battery level appears in the top-left corner of the dongle's OLED.
 3. If a half doesn't connect, flash `settings_reset.uf2` and then its firmware again on **all three** boards. Pairing data is stored on both ends, so resetting only one board isn't enough.
 
 ## Flashing from the command line (optional)
@@ -93,6 +93,33 @@ cp firmware/eyeslash_corne_peripheral_left.uf2 /run/media/$USER/NICENANO/
 ```
 
 On macOS the drive is at `/Volumes/NICENANO/`, and on Windows it gets its own drive letter.
+
+---
+# Dongle display
+
+| Where | Shows |
+| --- | --- |
+| Top left | Only when the keyboard isn't typing over USB: `BT1`, `BT2`, … for the Bluetooth profile, with `?` while that profile isn't connected, or `USB?` while the computer isn't ready |
+| Center | Clock in Eastern time (12-hour, AM/PM), with an icon for the current conditions and the temperature in Ashburn, VA below it |
+| Bottom left | Icon for the active layer: Base, Nav, Symbol, Fn, Mouse, App, Lock, Click. A layer renamed in DYA Studio shows its name instead |
+| Bottom right | Battery bar for the average of the two halves (a half that isn't connected is left out). Below 10% the bar turns into `!`: time to charge |
+
+The screen turns off after 15 minutes without typing and comes back on the next key press.
+
+The dongle has no clock or internet of its own, so the computer it's plugged into sends it the time and weather over a second USB HID interface. Once set, the clock keeps running on the dongle. The clock shows `--:--` until the first sync, and the weather disappears if it hasn't been updated for 2 hours.
+
+To send them on Linux, run `host/dongle-sync.py` (Python 3, standard library only). It finds the dongle, sends the time every minute and fetches the weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes. It needs no API key.
+
+```sh
+# Let your user write to the dongle without root
+sudo install -Dm644 host/70-corne-dongle.rules /etc/udev/rules.d/70-corne-dongle.rules
+# Run it in the background at login
+install -Dm755 host/dongle-sync.py ~/.local/bin/dongle-sync
+install -Dm644 host/dongle-sync.service ~/.config/systemd/user/dongle-sync.service
+systemctl --user enable --now dongle-sync
+```
+
+Unplug and replug the dongle after installing the udev rule. For another place or °C, edit `ExecStart` in the service, for example `dongle-sync --latitude 51.5 --longitude -0.13 --timezone Europe/London --celsius`.
 
 ---
 # Contact
