@@ -8,7 +8,9 @@ The [clock and weather sync](#clock-and-weather) installs with one line on Linux
 curl -fsSL https://raw.githubusercontent.com/prdlk/zmk-corne-dongle/main/install.sh | sh
 ```
 
-Options go after `sh -s --`, for example `| sh -s -- --celsius`. On Windows, download `dongle-sync.py` from the [dongle-sync release](https://github.com/prdlk/zmk-corne-dongle/releases/tag/dongle-sync-v2026.12.18) and run `py dongle-sync.py --install`.
+> Options go after `sh -s --`, for example `| sh -s -- --celsius`. On Windows, download `dongle-sync.py` from the [dongle-sync release](https://github.com/prdlk/zmk-corne-dongle/releases/tag/dongle-sync-v2026.12.18) and run `py dongle-sync.py --install`.
+
+## Keymap
 
 ![Keymap](keymap-drawer/eyeslash_corne.svg)
 
