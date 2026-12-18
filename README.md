@@ -2,6 +2,14 @@
 
 [ZMK](https://zmk.dev/) firmware for the **Eyelash Corne**, a wireless split keyboard, set up so the two halves connect to a USB **dongle** with an OLED status screen. Keys can be remapped at any time in [DYA Studio](https://studio.dya.cormoran.works/) without rebuilding.
 
+The [clock and weather sync](#clock-and-weather) installs with one line on Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/prdlk/zmk-corne-dongle/main/install.sh | sh
+```
+
+Options go after `sh -s --`, for example `| sh -s -- --celsius`. On Windows, download `dongle-sync.py` from the [dongle-sync release](https://github.com/prdlk/zmk-corne-dongle/releases/tag/dongle-sync-v2026.12.18) and run `py dongle-sync.py --install`.
+
 ![Keymap](keymap-drawer/eyeslash_corne.svg)
 
 Highlighted keys are the ones held to reach that layer. The encoder isn't drawn; see [Firmware](#firmware) for what it does on each layer.
@@ -146,7 +154,7 @@ The screen turns off after 15 minutes without typing and comes back on the next 
 
 The dongle can't get the time or the weather by itself: the nice!nano has Bluetooth but no internet connection, and USB doesn't give a device the time. So the computer it's plugged into sends both over a second USB HID interface. Once set, the clock keeps running on the dongle. The clock shows `--:--` until the first sync, and the weather disappears if it hasn't been updated for 2 hours.
 
-`host/dongle-sync.py` does the sending on Linux, macOS and Windows. It needs Python 3.9 or newer, finds the dongle on its own, sends the time every minute and fetches the weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes. It needs no API key. Run it once with `--install` and it starts in the background at every login:
+`host/dongle-sync.py` does the sending on Linux, macOS and Windows. It needs Python 3.9 or newer, finds the dongle on its own, sends the time every minute and fetches the weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes. It needs no API key. The quickest way to set it up on Linux and macOS is the one-line installer above, which downloads the script, adds the Linux udev rule and runs `--install`. To do it by hand from a clone of this repo, run it once with `--install` and it starts in the background at every login:
 
 ```sh
 # Linux only: let your user write to the dongle without root, then unplug and replug it
@@ -213,6 +221,7 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
     - `eyeslash_corne/`: keyboard pin-out, physical layout and per-board settings
     - `dongle_display/`: the dongle's OLED status screen
 - `host/`: clock and weather sync for the computer the dongle is plugged into (Linux, macOS, Windows), and the Linux udev rule
+- `install.sh`: one-line installer for the clock and weather sync
 - `keymap-drawer/`: generated keymap image
 - `zephyr/module.yml`: makes the repo a Zephyr module, so the boards in `config/` build
 
@@ -223,7 +232,9 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
   2. Studio is locked; unlock it with Symbol + Fn + the left home row's outer key.
   3. The FIDO2 security key moved to the [`feat/fido2`](https://github.com/prdlk/zmk-corne-dongle/tree/feat/fido2) branch.
   4. The keymap image is redrawn to match the current keymap.
-  5. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
+  5. Thumb modifiers: the left outer thumb (Space) holds Alt instead of Control, and the right End thumb holds Control instead of Alt, on every layer.
+  6. One-line installer for the clock and weather sync: `install.sh`, with its files in the [`dongle-sync-v2026.12.18`](https://github.com/prdlk/zmk-corne-dongle/releases/tag/dongle-sync-v2026.12.18) release.
+  7. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
 - **2026/12/16**
   1. New dongle screen: Eastern time clock with Ashburn, VA weather in the center, layer icon bottom left, average battery of the halves bottom right (`!` below 10%), Bluetooth status top left only when not on USB. The clock and weather come from the computer; see [Clock and weather](#clock-and-weather).
   2. The dongle's OLED now turns off after 15 minutes without typing.
