@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Push the time and current weather to the Corne dongle's OLED.
 
-The dongle firmware exposes a vendor HID interface (usage page 0xFF60, usage
-0x61) that takes 32-byte output reports; see
+The dongle firmware exposes a vendor HID interface (usage page 0xFFCD, usage
+0x01) that takes 32-byte output reports; see
 config/boards/shields/dongle_display/widgets/host_sync.c. This script finds it
 through Linux hidraw, sends the local time every minute, and the current
 weather from Open-Meteo (no API key) every 15 minutes. Standard library only.
@@ -29,8 +29,8 @@ DEFAULT_TIMEZONE = "America/New_York"
 REPORT_SIZE = 32
 MSG_TIME = 0x01
 MSG_WEATHER = 0x02
-# Usage Page (0xFF60), Usage (0x61): the start of the dongle's report descriptor.
-DESCRIPTOR_PREFIX = bytes([0x06, 0x60, 0xFF, 0x09, 0x61])
+# Usage Page (0xFFCD), Usage (0x01): the start of the dongle's report descriptor.
+DESCRIPTOR_PREFIX = bytes([0x06, 0xCD, 0xFF, 0x09, 0x01])
 
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 WEATHER_INTERVAL_S = 15 * 60
