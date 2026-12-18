@@ -4,6 +4,8 @@
 
 ![Keymap](keymap-drawer/eyeslash_corne.svg)
 
+Highlighted keys are the ones held to reach that layer. The encoder isn't drawn; see [Firmware](#firmware) for what it does on each layer.
+
 ## Contents
 
 - [Hardware](#hardware)
@@ -142,26 +144,44 @@ The screen turns off after 15 minutes without typing and comes back on the next 
 
 ### Clock and weather
 
-The dongle has no clock or internet of its own, so the computer it's plugged into sends it the time and weather over a second USB HID interface. Once set, the clock keeps running on the dongle. The clock shows `--:--` until the first sync, and the weather disappears if it hasn't been updated for 2 hours.
+The dongle can't get the time or the weather by itself: the nice!nano has Bluetooth but no internet connection, and USB doesn't give a device the time. So the computer it's plugged into sends both over a second USB HID interface. Once set, the clock keeps running on the dongle. The clock shows `--:--` until the first sync, and the weather disappears if it hasn't been updated for 2 hours.
 
-To send them on Linux, run `host/dongle-sync.py` (Python 3, standard library only). It finds the dongle, sends the time every minute and fetches the weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes. It needs no API key.
+`host/dongle-sync.py` does the sending on Linux, macOS and Windows. It needs Python 3.9 or newer, finds the dongle on its own, sends the time every minute and fetches the weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes. It needs no API key. Run it once with `--install` and it starts in the background at every login:
 
 ```sh
-# Let your user write to the dongle without root
+# Linux only: let your user write to the dongle without root, then unplug and replug it
 sudo install -Dm644 host/70-corne-dongle.rules /etc/udev/rules.d/70-corne-dongle.rules
-# Run it in the background at login
-install -Dm755 host/dongle-sync.py ~/.local/bin/dongle-sync
-install -Dm644 host/dongle-sync.service ~/.config/systemd/user/dongle-sync.service
-systemctl --user enable --now dongle-sync
+
+# Linux and macOS
+python3 host/dongle-sync.py --install
+# Windows (PowerShell or Command Prompt)
+py host\dongle-sync.py --install
 ```
 
-Unplug and replug the dongle after installing the udev rule. For another place or °C, edit `ExecStart` in the service, for example `dongle-sync --latitude 51.5 --longitude -0.13 --timezone Europe/London --celsius`.
+| | Runs as | Logs |
+| --- | --- | --- |
+| Linux | systemd user service `dongle-sync` | `journalctl --user -u dongle-sync` |
+| macOS | launchd agent `com.prdlk.dongle-sync` | `~/Library/Logs/dongle-sync.log` |
+| Windows | `dongle-sync` in the current user's Run key: starts at sign-in, with no window | none |
+
+- **Where it goes:** `--install` copies the script to `~/.local/share/dongle-sync` (Linux), `~/Library/Application Support/dongle-sync` (macOS) or `%LOCALAPPDATA%\dongle-sync` (Windows), so the repo can be deleted afterwards. macOS and Windows talk to the dongle through the [hidapi](https://pypi.org/project/hidapi/) package, which `--install` downloads into a virtualenv in that folder (with `tzdata` on Windows); Linux needs nothing beyond Python.
+- **Getting Python:** on macOS, `python3` comes with the Xcode Command Line Tools (`xcode-select --install`) or Homebrew; on Windows, the [python.org](https://www.python.org/downloads/windows/) installer provides `py`.
+- **Another place, time zone or °C:** pass the options along with `--install`, for example `--install --latitude 51.5 --longitude -0.13 --timezone Europe/London --celsius`. Running `--install` again replaces the previous setup.
+- **Removing it:** `--uninstall` stops it and deletes what `--install` set up.
+- **Testing:** `--once` sends the time and weather once in the foreground and exits; it exits with status 1 if no dongle was found. On macOS and Windows that needs `pip install hidapi` first (and `tzdata` on Windows).
+- **Older Linux setup:** if you installed `~/.local/bin/dongle-sync` by hand from an earlier version of this README, `--install` replaces its service; delete `~/.local/bin/dongle-sync` afterwards.
 
 ## Customizing
 
 - **Remap without flashing:** connect the dongle by USB and open [DYA Studio](https://studio.dya.cormoran.works/). Chinese users can ask the seller for the Chinese installer. Changes are saved on the dongle.
 - **Change the default keymap:** fork this repo, edit `config/eyeslash_corne.keymap`, push, and download the `firmware` artifact from **your fork's** Actions tab. Only the dongle needs reflashing.
-- **Keymap image:** the `Draw Keymap` workflow redraws `keymap-drawer/eyeslash_corne.svg` with [keymap-drawer](https://github.com/caksoylar/keymap-drawer) whenever `config/` changes.
+- **Keymap image:** the `Draw Keymap` workflow redraws `keymap-drawer/eyeslash_corne.svg` with [keymap-drawer](https://github.com/caksoylar/keymap-drawer) whenever `config/` or `keymap_drawer.config.yaml` changes. Key labels are set in `keymap_drawer.config.yaml`. To redraw it yourself:
+
+  ```sh
+  keymap -c keymap_drawer.config.yaml parse -z config/eyeslash_corne.keymap > keymap-drawer/eyeslash_corne.yaml
+  keymap -c keymap_drawer.config.yaml draw keymap-drawer/eyeslash_corne.yaml \
+    -d config/boards/shields/eyeslash_corne/eyeslash_corne-layouts.dtsi > keymap-drawer/eyeslash_corne.svg
+  ```
 
 ## Building locally
 
@@ -192,12 +212,18 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
   - `boards/shields/`
     - `eyeslash_corne/`: keyboard pin-out, physical layout and per-board settings
     - `dongle_display/`: the dongle's OLED status screen
-- `host/`: clock and weather sync, and the udev rule for the computer the dongle is plugged into
+- `host/`: clock and weather sync for the computer the dongle is plugged into (Linux, macOS, Windows), and the Linux udev rule
 - `keymap-drawer/`: generated keymap image
 - `zephyr/module.yml`: makes the repo a Zephyr module, so the boards in `config/` build
 
 ## Changelog
 
+- **2026/12/18**
+  1. Clock and weather sync now runs on macOS and Windows too, and `dongle-sync.py --install` starts it at login on all three systems; see [Clock and weather](#clock-and-weather).
+  2. Studio is locked; unlock it with Symbol + Fn + the left home row's outer key.
+  3. The FIDO2 security key moved to the [`feat/fido2`](https://github.com/prdlk/zmk-corne-dongle/tree/feat/fido2) branch.
+  4. The keymap image is redrawn to match the current keymap.
+  5. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
 - **2026/12/16**
   1. New dongle screen: Eastern time clock with Ashburn, VA weather in the center, layer icon bottom left, average battery of the halves bottom right (`!` below 10%), Bluetooth status top left only when not on USB. The clock and weather come from the computer; see [Clock and weather](#clock-and-weather).
   2. The dongle's OLED now turns off after 15 minutes without typing.

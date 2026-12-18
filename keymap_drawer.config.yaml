@@ -254,6 +254,26 @@ parse_config:
       tap: $$mdi:backup-restore$$
     "&bootloader":
       tap: $$mdi:progress-download$$
+    # Studio, lighting
+    "&studio_unlock":
+      tap: $$mdi:lock-open-variant$$
+      shifted: Studio
+    "&bl BL_ON": {tap: $$mdi:lightbulb-on-outline$$, shifted: Backlight}
+    "&bl BL_OFF": {tap: $$mdi:lightbulb-off-outline$$, shifted: Backlight}
+    "&rgb_ug RGB_TOG": {tap: $$mdi:power$$, shifted: RGB}
+    "&rgb_ug RGB_EFF": {tap: Effect, shifted: RGB}
+    "&rgb_ug RGB_SPI": {tap: Spd+, shifted: RGB}
+    "&rgb_ug RGB_SPD": {tap: Spd-, shifted: RGB}
+    "&rgb_ug RGB_BRI": {tap: Bri+, shifted: RGB}
+    "&rgb_ug RGB_BRD": {tap: Bri-, shifted: RGB}
+    "&rgb_ug RGB_SAI": {tap: Sat+, shifted: RGB}
+    "&rgb_ug RGB_SAD": {tap: Sat-, shifted: RGB}
+    "&rgb_ug RGB_HUI": {tap: Hue+, shifted: RGB}
+    "&rgb_ug RGB_HUD": {tap: Hue-, shifted: RGB}
+    # Base layer's outer home-row key: Tab, held Ctrl+Alt+Cmd (⌃⌥⌘)
+    "&mt LC(LA(LGUI)) TAB":
+      tap: $$mdi:keyboard-tab$$
+      hold: ⌃⌥⌘
 
   # ZMK
   zmk_keycode_map:
@@ -413,6 +433,18 @@ parse_config:
     RG: $$mdi:apple-keyboard-command$$
     PSCRN: $$mdi:printer-outline$$
     RIGHT_COMMAND: $$mdi:apple-keyboard-command$$
+    LGUI: $$mdi:apple-keyboard-command$$
+    RGUI: $$mdi:apple-keyboard-command$$
+    RIGHT_GUI: $$mdi:apple-keyboard-command$$
+    # Browser and editing
+    C_AC_BACK: $$mdi:arrow-left-circle-outline$$
+    C_AC_FORWARD: $$mdi:arrow-right-circle-outline$$
+    C_AC_SEARCH: $$mdi:magnify$$
+    C_AC_BOOKMARKS: $$mdi:bookmark-outline$$
+    K_UNDO: $$mdi:undo$$
+    K_CUT: $$mdi:content-cut$$
+    K_COPY: $$mdi:content-copy$$
+    K_PASTE: $$mdi:content-paste$$
     PAGE_UP:
       tap: 'PgUp'
       shifted: ''
