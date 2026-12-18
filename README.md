@@ -234,7 +234,7 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
   2. Studio is locked; unlock it with Symbol + Fn + the left home row's outer key.
   3. The FIDO2 security key moved to the [`feat/fido2`](https://github.com/prdlk/zmk-corne-dongle/tree/feat/fido2) branch.
   4. The keymap image is redrawn to match the current keymap.
-  5. Thumb modifiers: the left outer thumb (Space) holds Alt instead of Control, and the right End thumb holds Control instead of Alt, on every layer.
+  5. Thumb modifiers: the left outer thumb (Space) holds Alt instead of Control, and the right End thumb holds Control instead of Alt, on every layer. The left inner thumb (Home) holds Command instead of Alt (balanced hold-tap, 180 ms).
   6. One-line installer for the clock and weather sync: `install.sh`, with its files in the [`dongle-sync-v2026.12.18`](https://github.com/prdlk/zmk-corne-dongle/releases/tag/dongle-sync-v2026.12.18) release.
   7. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
 - **2026/12/16**
