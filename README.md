@@ -10,7 +10,6 @@
 - [Firmware](#firmware)
 - [Installing the firmware](#installing-the-firmware)
 - [Dongle display](#dongle-display)
-- [Security key (FIDO2)](#security-key-fido2)
 - [Customizing](#customizing)
 - [Building locally](#building-locally)
 - [Repository layout](#repository-layout)
@@ -57,7 +56,6 @@ Both halves share the same 5 × 7 key matrix wiring (`col2row` diodes); the righ
 | ZMK | [`cormoran/zmk`](https://github.com/cormoran/zmk) `main+dya`, the ZMK 4.1 fork behind DYA Studio |
 | Zephyr | `cormoran/zephyr` `v4.1.0+zmk-fixes+nrf-half-duplex-uart` |
 | Remapping | DYA Studio and ZMK Studio, over the dongle's USB connection. Locked until you unlock it on the keyboard: hold Symbol (left middle thumb) and Fn (right middle thumb), then press the left home row's outer key |
-| Security key | The dongle is also a FIDO2/U2F security key; see [Security key (FIDO2)](#security-key-fido2) |
 | DYA Studio modules | Runtime combos, macros, tap dances, sensor rotation (encoder), input processors, BLE management and custom settings |
 
 Each board runs its own build, defined in `build.yaml`:
@@ -159,14 +157,6 @@ systemctl --user enable --now dongle-sync
 
 Unplug and replug the dongle after installing the udev rule. For another place or °C, edit `ExecStart` in the service, for example `dongle-sync --latitude 51.5 --longitude -0.13 --timezone Europe/London --celsius`.
 
-## Security key (FIDO2)
-
-The dongle is also a FIDO2/U2F security key (passkeys, WebAuthn, `ssh-keygen -t ed25519-sk` / `ecdsa-sk`), served by [canokey-core](https://github.com/canokeys/canokey-core)'s CTAP applet over a third USB HID interface. On Linux, browsers and libfido2 need the udev rule from [Clock and weather](#clock-and-weather) to reach it.
-
-- **Approve a request:** when a site or `ssh` asks for the key, the OLED shows `FIDO2 APPROVE`, `L2 + JOYSTICK` and the site's domain. Hold Symbol (left middle thumb) and press the right half's joystick in. Without a pending request the gesture does nothing. A request not approved within 30 seconds fails.
-- **Storage:** keys and credentials live in their own 96 KB flash area, so `settings_reset.uf2` and saved Studio changes don't touch them, and neither does reflashing the dongle.
-- **Limits:** this is not a secure element; someone holding the dongle with a debug probe can read its secrets. The attestation certificate is self-signed per dongle, so sites that only accept certified authenticators will refuse it. As on a CanoKey, any computer can reset the key (erasing all its credentials) within 10 seconds of the dongle powering up.
-
 ## Customizing
 
 - **Remap without flashing:** connect the dongle by USB and open [DYA Studio](https://studio.dya.cormoran.works/). Chinese users can ask the seller for the Chinese installer. Changes are saved on the dongle.
@@ -202,18 +192,12 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
   - `boards/shields/`
     - `eyeslash_corne/`: keyboard pin-out, physical layout and per-board settings
     - `dongle_display/`: the dongle's OLED status screen
-- `fido/`: the dongle's FIDO2 security key, porting canokey-core to Zephyr (third-party sources come from `config/west.yml`)
-- `dts/`: the `&fido_approve` behavior
 - `host/`: clock and weather sync, and the udev rule for the computer the dongle is plugged into
 - `keymap-drawer/`: generated keymap image
-- `zephyr/module.yml`, `Kconfig`, `CMakeLists.txt`: make the repo a Zephyr module (`config/` boards, `dts/`, and the `fido/` code)
+- `zephyr/module.yml`: makes the repo a Zephyr module, so the boards in `config/` build
 
 ## Changelog
 
-- **2026/12/16 (FIDO2)**
-  1. The dongle is now also a FIDO2/U2F security key; see [Security key (FIDO2)](#security-key-fido2).
-  2. Studio is locked; unlock it with Symbol + Fn + the left home row's outer key.
-  3. Only the dongle needs reflashing: `eyeslash_corne_central_dongle_oled.uf2`.
 - **2026/12/16**
   1. New dongle screen: Eastern time clock with Ashburn, VA weather in the center, layer icon bottom left, average battery of the halves bottom right (`!` below 10%), Bluetooth status top left only when not on USB. The clock and weather come from the computer; see [Clock and weather](#clock-and-weather).
   2. The dongle's OLED now turns off after 15 minutes without typing.

@@ -12,5 +12,4 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM AND ((NOT CONF
     if(CONFIG_ZMK_DONGLE_DISPLAY_HOST_SYNC)
         zephyr_library_sources(widgets/host_sync.c)
     endif()
-    zephyr_library_sources_ifdef(CONFIG_CORNE_FIDO2 widgets/fido_prompt.c)
 endif()

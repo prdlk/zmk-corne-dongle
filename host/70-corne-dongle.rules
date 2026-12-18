@@ -1,5 +1,4 @@
-# Lets the logged-in user use the Corne dongle's hidraw nodes without root: the
-# clock/weather interface for dongle-sync.py, and the FIDO2 security key for
-# browsers, libfido2 and OpenSSH.
+# Lets the logged-in user write to the Corne dongle's hidraw nodes without root,
+# for the clock/weather interface dongle-sync.py uses.
 # ZMK's USB IDs: 1d50:615e. Install to /etc/udev/rules.d/ (before 73-seat-late.rules).
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", TAG+="uaccess"

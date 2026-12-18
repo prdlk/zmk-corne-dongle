@@ -60,26 +60,3 @@
         prechargep = <0x22>;
 	};
 };
-
-/*
- * nice!nano flash, dongle build only (the halves keep the stock layout):
- *   0x00000000-0x00025FFF  152 KB  sd_partition       reserved by the bootloader
- *   0x00026000-0x000ACFFF  540 KB  code_partition     firmware (792 KB on the halves)
- *   0x000AD000-0x000D3FFF  156 KB  (unused)           the UF2 bootloader (0.6.0) refuses app
- *                                                     blocks from 0xAD000 up, so an image
- *                                                     reaching here never finishes flashing
- *   0x000D4000-0x000EBFFF   96 KB  fido_partition     FIDO2 secrets and credentials (LittleFS)
- *   0x000EC000-0x000F3FFF   32 KB  storage_partition  ZMK settings; the only area settings_reset erases
- *   0x000F4000-0x000FFFFF   48 KB  boot_partition     UF2 bootloader
- */
-&code_partition {
-    reg = <0x00026000 0x00087000>;
-};
-
-&flash0 {
-    partitions {
-        fido_partition: partition@d4000 {
-            reg = <0x000d4000 0x00018000>;
-        };
-    };
-};

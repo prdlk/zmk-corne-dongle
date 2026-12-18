@@ -39,6 +39,3 @@ void screen_view_clear_weather(void);
 
 /* Highest active layer, by display name: its icon, or the name if it has none. */
 void screen_view_set_layer(const char *name);
-
-/* Full-screen FIDO2 approval prompt drawn over everything else; rp_id may be NULL. */
-void screen_view_set_fido_prompt(bool visible, const char *rp_id);

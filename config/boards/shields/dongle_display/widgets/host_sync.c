@@ -187,24 +187,8 @@ static int set_report_cb(const struct device *dev, struct usb_setup_packet *setu
     return handle_report(*data, *len);
 }
 
-#if IS_ENABLED(CONFIG_ENABLE_HID_INT_OUT_EP)
-/*
- * With an interrupt OUT endpoint (enabled for the FIDO2 interface, and global to
- * every HID instance), hosts send output reports there instead of SET_REPORT.
- */
-static void int_out_ready_cb(const struct device *dev) {
-    uint8_t buf[CONFIG_HID_INTERRUPT_EP_MPS];
-    uint32_t len = 0;
-
-    if (hid_int_ep_read(dev, buf, sizeof(buf), &len) == 0 && len >= 1) {
-        handle_report(buf, len);
-    }
-}
-#endif
-
 static const struct hid_ops ops = {
     .set_report = set_report_cb,
-    IF_ENABLED(CONFIG_ENABLE_HID_INT_OUT_EP, (.int_out_ready = int_out_ready_cb,))
 };
 
 /* Must register before zmk_usb_init enables the USB stack. */
