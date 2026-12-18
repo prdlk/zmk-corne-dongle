@@ -119,7 +119,7 @@ layers:
   - $$mdi:arrow-right-circle-outline$$
   - ':'
   - $$mdi:brightness-7$$
-  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:key-variant$$', s: FIDO2}
   - $$mdi:brightness-5$$
   - {t: '-', s: _}
   - {t: '=', s: +}
