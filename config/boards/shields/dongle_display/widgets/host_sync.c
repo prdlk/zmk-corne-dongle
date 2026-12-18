@@ -6,7 +6,7 @@
 
 /*
  * Clock and weather pushed from the computer over a second, vendor-defined USB
- * HID interface (usage page 0xFF60, usage 0x61). The host writes 32-byte output
+ * HID interface (usage page 0xFFCD, usage 0x01). The host writes 32-byte output
  * reports with no report ID; see host/dongle-sync.py:
  *
  *   0x01 time     u32 LE unix seconds, i16 LE UTC offset in minutes
@@ -14,6 +14,10 @@
  *
  * The dongle then keeps time on its own, so the clock keeps running between
  * syncs and while the host is away; the weather hides once it goes stale.
+ *
+ * The usage page must not be QMK's raw HID page (0xFF60/0x61): VIA clients such
+ * as OpenMouse Desktop find keyboards by it and poll with VIA command 0x01, which
+ * this protocol would read as "time = 0" and pin the clock at 12:00 AM.
  */
 
 #include <zephyr/device.h>
@@ -42,10 +46,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define WEATHER_STALE_MS (2 * 60 * 60 * 1000)
 
 static const uint8_t report_desc[] = {
-    HID_ITEM(HID_ITEM_TAG_USAGE_PAGE, HID_ITEM_TYPE_GLOBAL, 2), 0x60, 0xFF,
-    HID_USAGE(0x61),
+    HID_ITEM(HID_ITEM_TAG_USAGE_PAGE, HID_ITEM_TYPE_GLOBAL, 2), 0xCD, 0xFF,
+    HID_USAGE(0x01),
     HID_COLLECTION(HID_COLLECTION_APPLICATION),
-        HID_USAGE(0x62),
+        HID_USAGE(0x02),
         HID_LOGICAL_MIN8(0x00),
         HID_LOGICAL_MAX16(0xFF, 0x00),
         HID_REPORT_SIZE(8),
