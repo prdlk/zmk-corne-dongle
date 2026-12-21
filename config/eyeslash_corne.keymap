@@ -46,8 +46,8 @@
 
 / {
     behaviors {
-        // Left inner thumb: Home on tap, Left Command on hold.
-        lcmd_home: lcmd_home {
+        // Left inner thumb: Home on tap, Right Alt on hold (Left Alt is remapped by keyd).
+        ralt_home: ralt_home {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
@@ -103,7 +103,7 @@
 &kp TAB               &kp Q   &kp W  &kp E          &kp R        &kp T                                &kp UP                &kp Y            &kp U        &kp I         &kp O    &kp P     &kp BSPC
 &mt LC(LA(LGUI)) TAB  &kp A   &kp S  &kp D          &kp F        &kp G                      &kp LEFT  &kp ENTER  &kp RIGHT  &kp H            &kp J        &kp K         &kp L    &kp SEMI  &kp SQT
 &mt LSHFT F12         &kp Z   &kp X  &kp C          &kp V        &kp B           &kp SPACE            &kp DOWN              &kp N            &kp M        &kp COMMA     &kp DOT  &kp FSLH  &mt RSHFT ESC
-                                     &lcmd_home LGUI HOME  &lt 2 ENTER  &mt LALT SPACE                                      &mt RGUI SPACE   &lt 1 ENTER  &mt RCTRL END
+                                     &ralt_home RALT HOME  &lt 2 ENTER  &mt LALT SPACE                                      &mt RGUI SPACE   &lt 1 ENTER  &mt RCTRL END
             >;
             sensor-bindings = <&rsr_scroll_v &rsr_trans>;
         };
