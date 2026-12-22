@@ -92,19 +92,30 @@ PY
 	exit 0
 }
 
-dev=/dev/disk/by-label/NICENANO
-if [ ! -e "$dev" ]; then
+# Block device of the NICENANO drive, or nothing. udev's probe of the bootloader's
+# drive sometimes fails and leaves no by-label link; the desktop automounter still
+# mounts it under its label.
+find_drive() {
+	if [ -e /dev/disk/by-label/NICENANO ]; then
+		readlink -f /dev/disk/by-label/NICENANO
+	else
+		findmnt -rn -o SOURCE,TARGET | awk '$2 ~ /\/NICENANO$/ { print $1; exit }'
+	fi
+}
+
+blk=$(find_drive)
+if [ -z "$blk" ]; then
 	echo ">>> Put the $target into bootloader mode: double-press its reset button. Waiting up to 5 minutes."
 	for _ in $(seq 300); do
-		[ -e "$dev" ] && break
+		blk=$(find_drive)
+		[ -n "$blk" ] && break
 		sleep 1
 	done
-	[ -e "$dev" ] || {
+	[ -n "$blk" ] || {
 		echo "NICENANO drive never appeared" >&2
 		exit 1
 	}
 fi
-blk=$(readlink -f "$dev")
 mnt=''
 for _ in $(seq 10); do # give the desktop automounter a moment
 	mnt=$(findmnt -n -o TARGET -S "$blk" || true)
@@ -122,10 +133,10 @@ cp "$UF2" "$mnt/"
 sync 2>/dev/null || true # the drive may vanish mid-sync once the bootloader reboots
 
 for _ in $(seq 60); do
-	[ -e "$dev" ] || break
+	[ -e "$blk" ] || break
 	sleep 1
 done
-if [ -e "$dev" ]; then
+if [ -e "$blk" ]; then
 	echo "NICENANO is still there after 60 s: the bootloader did not accept the image." >&2
 	echo "Double-press reset again for a fresh bootloader session and rerun with --no-build." >&2
 	exit 1
