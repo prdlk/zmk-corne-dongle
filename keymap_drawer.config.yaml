@@ -254,6 +254,10 @@ parse_config:
       tap: $$mdi:backup-restore$$
     "&bootloader":
       tap: $$mdi:progress-download$$
+    # FIDO2 user presence (Symbol layer, right joystick press)
+    "&fido_approve":
+      tap: $$mdi:key-variant$$
+      shifted: FIDO2
     # Studio, lighting
     "&studio_unlock":
       tap: $$mdi:lock-open-variant$$

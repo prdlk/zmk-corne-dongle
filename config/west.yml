@@ -8,6 +8,12 @@ manifest:
       url-base: https://github.com/cormoran
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: canokeys
+      url-base: https://github.com/canokeys
+    - name: intel
+      url-base: https://github.com/intel
+    - name: LoupVaillant
+      url-base: https://github.com/LoupVaillant
   projects:
     - name: zmk
       remote: cormoran
@@ -57,5 +63,29 @@ manifest:
       import: true
     - name: zmk-feature-runtime-tapdance
       import: true
+
+    # ---- FIDO2/U2F security key on the dongle (built only with CONFIG_CORNE_FIDO2) ----
+    # canokey-crypto and tinycbor are the submodule pins of this canokey-core commit.
+    # west fetches branch and tag tips at clone-depth, so a depth-1 clone only reaches
+    # a pin that is a tag (tinycbor v0.6.0, Monocypher 4.0.2); the canokey repos are full clones.
+    - name: canokey-core
+      remote: canokeys
+      revision: 8b1681468ec29fd90990efa4b37f61699e83699a
+      path: modules/fido/canokey-core
+    - name: canokey-crypto
+      remote: canokeys
+      revision: 7af8c8050d188805618daed3c2406f33b573add3
+      path: modules/fido/canokey-crypto
+    - name: tinycbor
+      remote: intel
+      revision: d393c16f3eb30d0c47e6f9d92db62272f0ec4dc7
+      path: modules/fido/tinycbor
+      clone-depth: 1
+    - name: monocypher
+      remote: LoupVaillant
+      repo-path: Monocypher
+      revision: 0d85f98c9d9b0227e42cf795cb527dff372b40a4
+      path: modules/fido/monocypher
+      clone-depth: 1
   self:
     path: config
