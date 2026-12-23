@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/prdlk/zmk-corne-dongle/main/install
 
 ![Keymap](keymap-drawer/eyeslash_corne.svg)
 
-Highlighted keys are the ones held to reach that layer. The encoder isn't drawn; see [Firmware](#firmware) for what it does on each layer.
+Highlighted keys are the ones held to reach that layer. Colored outlines on Nav, Symbol and Fn show each key group's [layer lighting](#layer-lighting) color. The encoder isn't drawn; see [Firmware](#firmware) for what it does on each layer.
 
 ## Contents
 
@@ -49,7 +49,7 @@ flowchart LR
 | Keys | 6 × 3 grid and 3 thumb keys, plus an extra inner key (Space on the base layer) | 6 × 3 grid and 3 thumb keys |
 | Extra input | Rotary encoder (EC11) | 5-way navigation switch (arrows and Enter) |
 | Display | nice!view | nice!view |
-| Lighting | 7 RGB underglow LEDs (WS2812) and a single-color backlight | Same |
+| Lighting | 7 RGB underglow LEDs (WS2812), one under each column, and a single-color white LED per key (backlight, one shared brightness) | Same |
 | Power | Battery with power switch; charges over USB | Same |
 
 Both halves share the same 5 × 7 key matrix wiring (`col2row` diodes); the right half's columns are offset in the firmware so one keymap covers both. The underglow LEDs sit behind a switched power rail that the firmware turns off along with them.
@@ -87,8 +87,27 @@ Defaults worth knowing:
 
 - **Layers:** Base, Nav, Symbol, Fn, Mouse, App, Lock, Click.
 - **Encoder:** scrolls vertically on Base, horizontally on Nav, and changes volume on the other layers.
-- **Lighting:** backlight on at full brightness; underglow off at start, and turned off when idle or while USB power is connected.
+- **Lighting:** backlight on at full brightness; underglow off at start, and turned off when idle or while running on battery. Holding Nav, Symbol or Fn colors the underglow by layer; see [Layer lighting](#layer-lighting).
 - **Sleep:** a half on battery goes to deep sleep after 1 hour without typing; press a key on it to wake it. Boards on USB power never sleep. The dongle's OLED turns off after 15 minutes.
+
+### Layer lighting
+
+While Nav, Symbol or Fn is the highest active layer, the underglow on both halves switches to that layer's colors, on battery too. Base and the other layers bring back the normal underglow (or darkness, if it's off). Each group of keys has its own color, and no two layers share one:
+
+| Layer | Group | Color |
+| --- | --- | --- |
+| Nav | Numbers `1`–`0` | Blue `#0040ff` |
+| Nav | Symbols `` ` `` `:` `=` `[` `]` | Orange `#ff6000` |
+| Symbol | Shifted numbers `~ ! @ # $ % ^ & * ( )` | Magenta `#ff00b4` |
+| Symbol | Operators and brackets `: { - = [ ] \ _ + { } \|` | Yellow `#ffc800` |
+| Fn | `F1`–`F12` | Green `#00ff30` |
+| Fn | RGB controls | Violet `#8c00ff` |
+
+Each half has only 7 RGB LEDs, one under each column (LED 0 at the thumb cluster and inner column, LED 6 at the outer column), and each lights its whole column. So the colors go by column, not by row: a column takes the color of its top-row key's group, and the inner LED shows the inner bottom keys' group (`:` `=` or `[` `]` on Nav, operators on Symbol, RGB controls on the left half on Fn). The outer column on the right half stays dark. The keys under each LED are a smooth glow, not a sharp outline; the [keymap image](#keymap) shows exactly which keys belong to each group. The per-key LEDs on top are single-color white and stay on the backlight.
+
+- **How it works:** the dongle holds the keymap, so on every layer change it sends the active layer to both halves (a split relay event, `lighting/layer_lighting.c`). On each half, a `zmk,layer-lighting` node sits in front of the WS2812 strip, shows the layer's colors, and otherwise passes the normal underglow through. The colors per LED are in `eyeslash_corne_peripheral_left.overlay` and `_right.overlay`, the color values in `eyeslash_corne-layer_lighting.dtsi`; `CONFIG_CORNE_LAYER_LIGHTING_BRIGHTNESS` (default 50%) scales them.
+- **While a layer is lit,** the RGB keys on Fn still change the normal underglow, which shows once you let go of Fn.
+- **A half that goes idle** (no key pressed on it for 30 seconds) turns its layer colors off until its next key press. A half that loses its connection to the dongle drops back to the normal underglow.
 
 ## Installing the firmware
 
@@ -233,14 +252,18 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
     - `eyeslash_corne/`: keyboard pin-out, physical layout and per-board settings
     - `dongle_display/`: the dongle's OLED status screen
 - `fido/`: the dongle's FIDO2 security key, porting canokey-core to Zephyr (third-party sources come from `config/west.yml`)
-- `dts/`: the `&fido_approve` behavior
+- `lighting/`: [layer lighting](#layer-lighting)
+- `dts/`: the `&fido_approve` behavior and the `zmk,layer-lighting` binding
 - `host/`: clock and weather sync for the computer the dongle is plugged into (Linux, macOS, Windows), and the Linux udev rule
 - `install.sh`: one-line installer for the clock and weather sync
 - `keymap-drawer/`: generated keymap image
-- `zephyr/module.yml`, `Kconfig`, `CMakeLists.txt`: make the repo a Zephyr module (`config/` boards, `dts/`, and the `fido/` code)
+- `zephyr/module.yml`, `Kconfig`, `CMakeLists.txt`: make the repo a Zephyr module (`config/` boards, `dts/`, and the `fido/` and `lighting/` code)
 
 ## Changelog
 
+- **2026/12/23**
+  1. [Layer lighting](#layer-lighting): holding Nav, Symbol or Fn colors the underglow by key group, and the keymap image outlines each group in its color.
+  2. **Flash all three boards**: the dongle sends the layer, and the halves light it.
 - **2026/12/22**
   1. The FIDO2 security key is back on `main`, so flashing the dongle no longer turns it off. Passkeys made on the `feat/fido2` firmware come back once this firmware is on the dongle.
   2. The firmware never formats a credential store that won't load; see [Security key (FIDO2)](#security-key-fido2).
