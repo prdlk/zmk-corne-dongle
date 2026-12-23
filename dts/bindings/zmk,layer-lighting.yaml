@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Layer-colored underglow (lighting/layer_lighting.c). An LED strip that sits in
+  front of the real one: make it the zmk,underglow chosen node. While one of the
+  child nodes' layers is the highest active layer, the strip shows that child's
+  colors; otherwise it passes rgb_underglow's frames through.
+
+compatible: "zmk,layer-lighting"
+
+properties:
+  led-strip:
+    type: phandle
+    required: true
+    description: The WS2812 strip to drive.
+
+  chain-length:
+    type: int
+    required: true
+    description: Number of LEDs; at most the led-strip's chain-length.
+
+child-binding:
+  description: Colors for one layer.
+  properties:
+    layer:
+      type: int
+      required: true
+      description: Keymap layer number (order in the keymap's devicetree).
+
+    colors:
+      type: array
+      required: true
+      description: One 0xRRGGBB color per LED, in chain order. 0 leaves an LED off.
