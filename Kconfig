@@ -18,25 +18,3 @@ config CORNE_FIDO2
     select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
     select PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT
     select MBEDTLS_PSA_P256M_DRIVER_ENABLED
-
-# Layer-colored underglow (lighting/): the dongle relays the active layer, and each
-# half's zmk,layer-lighting node maps it to per-LED colors.
-config CORNE_LAYER_LIGHTING
-    bool "Color the halves' underglow by the active layer"
-    default y
-    depends on ZMK_SPLIT_RELAY_EVENT
-    depends on SHIELD_EYESLASH_CORNE_CENTRAL_DONGLE || (DT_HAS_ZMK_LAYER_LIGHTING_ENABLED && ZMK_RGB_UNDERGLOW && ZMK_RGB_UNDERGLOW_EXT_POWER)
-
-if CORNE_LAYER_LIGHTING
-
-config CORNE_LAYER_LIGHTING_BRIGHTNESS
-    int "Layer color brightness (percent of each devicetree color)"
-    range 1 100
-    default 50
-
-config CORNE_LAYER_LIGHTING_INIT_PRIORITY
-    int "Proxy LED strip init priority"
-    # After the WS2812 strip it forwards to (LED_STRIP_INIT_PRIORITY, default 90).
-    default 91
-
-endif

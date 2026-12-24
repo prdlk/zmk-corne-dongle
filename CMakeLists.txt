@@ -2,12 +2,6 @@
 
 zephyr_include_directories(fido/include)
 
-if(CONFIG_CORNE_LAYER_LIGHTING)
-  zephyr_library_named(corne_layer_lighting)
-  zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
-  zephyr_library_sources(lighting/layer_lighting.c)
-endif()
-
 if(CONFIG_CORNE_FIDO2)
   get_filename_component(FIDO_EXT ${ZEPHYR_BASE}/../modules/fido ABSOLUTE)
   if(NOT EXISTS ${FIDO_EXT}/canokey-core/applets/ctap/ctap.c)

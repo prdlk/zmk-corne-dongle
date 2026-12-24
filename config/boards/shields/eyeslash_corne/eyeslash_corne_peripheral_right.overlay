@@ -6,23 +6,7 @@
 */
 
 #include "eyeslash_corne.dtsi"
-#include "eyeslash_corne-layer_lighting.dtsi"
 
-/* Mirror of the left half: LED 0 (thumbs, Y/H/N column) ... LED 6 (Bspc/'/Esc column). */
-&layer_lighting {
-    nav {
-        layer = <LL_LAYER_NAV>;     /* [ ]    6  7  8  9  0    Bspc */
-        colors = <LL_NAV_SYMBOL LL_NAV_NUMBER LL_NAV_NUMBER LL_NAV_NUMBER LL_NAV_NUMBER LL_NAV_NUMBER LL_OFF>;
-    };
-    symbol {
-        layer = <LL_LAYER_SYMBOL>;  /* - _    ^  &  *  (  )    Bspc */
-        colors = <LL_SYM_OPER LL_SYM_SHIFT LL_SYM_SHIFT LL_SYM_SHIFT LL_SYM_SHIFT LL_SYM_SHIFT LL_OFF>;
-    };
-    fn {
-        layer = <LL_LAYER_FN>;      /* -      F7 F8 F9 F10 F11 F12 */
-        colors = <LL_OFF LL_FN_FKEY LL_FN_FKEY LL_FN_FKEY LL_FN_FKEY LL_FN_FKEY LL_FN_FKEY>;
-    };
-};
 
 &kscan0 {
     compatible = "zmk,kscan-gpio-matrix";

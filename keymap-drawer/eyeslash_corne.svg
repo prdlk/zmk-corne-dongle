@@ -245,32 +245,6 @@ rect.held, rect.combo.held {
     fill: #ffc;
 }
 
-/* Layer lighting: outline each category's keys in its underglow color. Same colors
-   as config/boards/shields/eyeslash_corne/eyeslash_corne-layer_lighting.dtsi. */
-.layer-Nav :is(.keypos-1, .keypos-2, .keypos-3, .keypos-4, .keypos-5,
-               .keypos-7, .keypos-8, .keypos-9, .keypos-10, .keypos-11) > rect.side {
-  stroke: #0040ff; stroke-width: 3;
-}
-.layer-Nav :is(.keypos-0, .keypos-18, .keypos-33, .keypos-36, .keypos-37) > rect.side {
-  stroke: #ff6000; stroke-width: 3;
-}
-.layer-Symbol :is(.keypos-0, .keypos-1, .keypos-2, .keypos-3, .keypos-4, .keypos-5,
-                  .keypos-7, .keypos-8, .keypos-9, .keypos-10, .keypos-11) > rect.side {
-  stroke: #ff00b4; stroke-width: 3;
-}
-.layer-Symbol :is(.keypos-18, .keypos-33, .keypos-22, .keypos-23, .keypos-24, .keypos-25,
-                  .keypos-26, .keypos-36, .keypos-37, .keypos-38, .keypos-39, .keypos-40) > rect.side {
-  stroke: #ffc800; stroke-width: 3;
-}
-.layer-Fn :is(.keypos-0, .keypos-1, .keypos-2, .keypos-3, .keypos-4, .keypos-5,
-              .keypos-7, .keypos-8, .keypos-9, .keypos-10, .keypos-11, .keypos-12) > rect.side {
-  stroke: #00ff30; stroke-width: 3;
-}
-.layer-Fn :is(.keypos-14, .keypos-15, .keypos-16, .keypos-17, .keypos-18,
-              .keypos-29, .keypos-30, .keypos-31, .keypos-32, .keypos-33) > rect.side {
-  stroke: #8c00ff; stroke-width: 3;
-}
-
 /* Technique borrowed and extended from https://github.com/englmaxi/zmk-config/blob/master/keymap-drawer/config.yaml */
 .sym_sub_text.tap {
   translate: -5px 2px;
