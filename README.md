@@ -241,6 +241,11 @@ The first run downloads ZMK, Zephyr and the modules (a few minutes). The firmwar
 
 ## Changelog
 
+- **2026/12/29**
+  1. Tuned for the Kailh Choc v1 Plum Blossom silent linear switches. A key now has to stay released 10 ms before it counts as released (was 5 ms), so contact bounce no longer types a letter twice, and a press has to last 3 ms (was 1 ms), so brushes and noise spikes don't register.
+  2. The Space thumbs (left outer, Alt on hold; right inner, Command on hold) type Space as soon as they are pressed when another key was pressed less than 150 ms before, so mid-typing Space no longer waits for release and can't turn into Alt or Command plus the next letter. Holding them for Alt or Command now takes 180 ms (was 150 ms).
+  3. Reflash all three boards: both halves (debounce) and the dongle (keymap). Keymap changes saved from Studio override the new Space thumbs; reset them in Studio to pick these up.
+
 - **2026/12/22**
   1. The FIDO2 security key is back on `main`, so flashing the dongle no longer turns it off. Passkeys made on the `feat/fido2` firmware come back once this firmware is on the dongle.
   2. The firmware never formats a credential store that won't load; see [Security key (FIDO2)](#security-key-fido2).
